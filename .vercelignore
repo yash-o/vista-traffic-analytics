@@ -4,3 +4,11 @@ node_modules
 dist
 *.test.js
 scripts
+phase2_prototype
+output
+package-lock.json
+package_project.py
+README.md
+.gitignore
+vista-web/scripts
+vista-web/README.md

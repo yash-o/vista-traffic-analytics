@@ -11,6 +11,7 @@ import shutil
 import threading
 import time
 import uuid
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -448,9 +449,12 @@ def create_app(data_dir: Path | None = None, process_fn=process_video) -> Flask:
         timeline = [{"start": second, "count": bins.get(second, 0)} for second in range(0, max(5, int(summary["duration_s"]) + 5), 5)]
         max_bin = max((item["count"] for item in timeline), default=1) or 1
         action = traffic_action(run_id, summary, labels, audited=run_id in AUDITED_RUNS)
+        by_class = summary.get("by_class") or Counter(
+            event["vehicle_class"] for event in summary["events"] if event["type"] == "crossing"
+        )
         return render_template("run_detail.html", page="runs", run_id=run_id, summary=summary,
                                labels=labels, evaluation=evaluation, timeline=timeline,
-                               by_class=summary.get("by_class", {}),
+                               by_class=by_class,
                                speeds=summary.get("speeds", []), reference_m=summary.get("reference_m"),
                                od_pairs=summary.get("od_pairs", []), od_matrix=summary.get("od_matrix", {}),
                                od_lines=sorted({p["origin"] for p in summary.get("od_pairs", [])} | {p["destination"] for p in summary.get("od_pairs", [])}),

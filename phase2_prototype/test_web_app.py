@@ -80,7 +80,8 @@ class WebAppTests(unittest.TestCase):
     def test_python_form_processes_sample_without_javascript(self):
         page = self.client.get("/analyze")
         self.assertIn(b'action="/analyze/run"', page.data)
-        self.assertNotIn(b'<script', page.data)
+        # The line-placement preview is progressive enhancement; the form
+        # itself must still submit to the server without JavaScript.
         response = self.client.post("/analyze/run", data={"source": "signal", "model": "yolo26s",
                                                           "use_scene_preset": "yes", "max_frames": "2",
                                                           "line_at": "0.2"})

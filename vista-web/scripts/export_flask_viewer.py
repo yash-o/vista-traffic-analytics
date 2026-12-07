@@ -47,6 +47,7 @@ def clean_for_public(page: str) -> str:
                         '>Python analysis setup <span aria-hidden="true">↗</span></a>')
     page = re.sub(r'<script>.*?</script>', '', page, flags=re.S)
     page = re.sub(r'<section class="panel line-preview-panel">.*?</section>', '', page, flags=re.S)
+    page = re.sub(r'<a href="/runs/[^"]*/download/(?:dataset|report)">[^<]*</a>', '', page)
     return page
 
 
@@ -56,6 +57,7 @@ def main() -> None:
     client = app.test_client()
     routes: dict[str, str] = {
         "/": "/", "/analyze": "/analyze/", "/runs": "/runs/",
+        "/batch": "/batch/", "/live": "/live/",
         "/actions": "/actions/", "/observations": "/observations/",
         "/observations/new": "/guide/", "/benchmark": "/benchmark/",
     }
@@ -63,6 +65,8 @@ def main() -> None:
         "/": PUBLIC / "index.html",
         "/analyze": PUBLIC / "analyze" / "index.html",
         "/runs": PUBLIC / "runs" / "index.html",
+        "/batch": PUBLIC / "batch" / "index.html",
+        "/live": PUBLIC / "live" / "index.html",
         "/actions": PUBLIC / "actions" / "index.html",
         "/observations": PUBLIC / "observations" / "index.html",
         "/benchmark": PUBLIC / "benchmark" / "index.html",
@@ -158,6 +162,27 @@ def main() -> None:
                           '<div><b>03</b><span>Run a sample or upload footage</span></div></div>'
                           '<pre class="setup-command">cd phase2_prototype\npython3 -m venv .venv\n.venv/bin/pip install -r requirements.txt\n.venv/bin/python web_app.py</pre>'
                           '<a class="button button-dark" href="https://github.com/arnav04k/VISTA-traffic-analytics/tree/main/phase2_prototype">Open Python setup ↗</a></div>',
+                          page, flags=re.S)
+        elif route == "/batch":
+            page = page.replace("Queue several videos at once. Each is analyzed with the same settings and saved as its own run.",
+                                "The public viewer is read-only. Run the local Python app to queue and process batch videos.")
+            page = re.sub(r'<section class="panel form-panel">.*?</section>',
+                          '<section class="panel form-panel"><span class="eyebrow">PYTHON ANALYSIS</span>'
+                          '<h2>Run batch processing locally</h2><p>Batch queuing runs YOLO26s and BoT-SORT across multiple uploaded clips in Python.</p>'
+                          '<pre class="setup-command">cd phase2_prototype\n.venv/bin/python web_app.py</pre>'
+                          '<a class="button button-dark" href="/runs/">View saved runs ↗</a></section>',
+                          page, flags=re.S)
+        elif route == "/live":
+            page = page.replace("Run the pretrained model on a webcam, RTSP stream, or YouTube live stream. The feed refreshes in place; counts appear in the overlay.",
+                                "The public viewer is read-only. Run the local Python app to stream a webcam, RTSP camera, or YouTube feed.")
+            page = re.sub(r'<section class="panel form-panel">.*?</section>',
+                          '<section class="panel form-panel"><span class="eyebrow">LOCAL PYTHON STREAM</span>'
+                          '<h2>Start live analysis locally</h2><p>Live webcam, RTSP, and YouTube stream detection requires the local Python server.</p>'
+                          '<pre class="setup-command">cd phase2_prototype\n.venv/bin/python web_app.py</pre>'
+                          '<a class="button button-dark" href="/runs/">View saved runs ↗</a></section>',
+                          page, flags=re.S)
+            page = re.sub(r'<div class="live-frame">.*?</div>',
+                          '<p class="muted" style="padding:0 24px 20px">Live MJPEG streaming is disabled in the static public viewer.</p>',
                           page, flags=re.S)
         page = re.sub(r'((?:href|src|poster)=")(/[^"]*)"', rewrite, page)
         target.parent.mkdir(parents=True, exist_ok=True)
